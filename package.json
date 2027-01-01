@@ -3,13 +3,16 @@
   "version": "0.0.0",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
     "vue": "^3.0.4"
   },
   "devDependencies": {
+    "@vue/compiler-sfc": "^3.0.4",
+    "typescript": "^6.0.3",
     "vite": "^1.0.0-rc.13",
-    "@vue/compiler-sfc": "^3.0.4"
+    "vue-tsc": "^3.4.5"
   }
 }

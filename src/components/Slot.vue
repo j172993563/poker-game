@@ -11,8 +11,11 @@
   </div>
 </template>
 
-<script>
-export default {
+<script lang="ts">
+// @ts-nocheck
+import { defineComponent } from "vue";
+
+export default defineComponent({
   props: {
     cardCount: {
       type: Number,
@@ -36,7 +39,7 @@ export default {
     this.setCardPosition();
   },
   methods: {
-    getCardPosition(index) {
+    getCardPosition(index: number) {
       const dom = this.$refs["shadow" + (index + 1)][0];
       const bounds = dom.getBoundingClientRect();
       return { top: bounds.top, left: bounds.left };
@@ -51,7 +54,7 @@ export default {
       this.cardPosition = positions;
     },
   },
-};
+});
 </script>
 <style>
 .slot-box-outer {

@@ -19,8 +19,10 @@
   </div>
 </template>
 
-<script>
-export default {
+<script lang="ts">
+import { defineComponent } from "vue";
+
+export default defineComponent({
   name: "Card",
   emits: ["click"],
   props: {
@@ -39,7 +41,7 @@ export default {
       isFinish: false,
     };
   },
-};
+});
 </script>
 <style scoped>
 .card-box {

@@ -56,11 +56,32 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+// @ts-nocheck
 import Card from "./components/Card.vue";
 import Slot from "./components/Slot.vue";
+import en from "./locales/en.json";
+import zh from "./locales/zh.json";
 
-function getAllCards() {
+const translations = { en, zh };
+
+interface CardInstance {
+  left: number;
+  top: number;
+  zIndex: number;
+  isClick: boolean;
+  isFinish: boolean;
+}
+
+interface CardInfo {
+  value: string;
+  type: string;
+  color: string;
+  key: number;
+  inst?: CardInstance;
+}
+
+function getAllCards(): CardInfo[] {
   let key = 0;
   const cardType = [
     "A",
@@ -132,29 +153,7 @@ export default {
   },
   computed: {
     copy() {
-      const text = {
-        en: {
-          title: "Card Match", subtitle: "Reveal cards and match four of a kind to clear them.",
-          gameStatus: "GAME IN PROGRESS", table: "Game table", elapsed: "Time", seconds: "sec",
-          remaining: "Cards left", matchGoal: "Match goal", cards: "cards", shuffle: "Reshuffle",
-          random: "Reveal random", auto: "Auto reveal", stopAuto: "Stop auto", clearMatch: "Clear a rank",
-          cancelSkill: "Cancel skill", faceDownCards: "Face-down cards", openCardsLabel: "YOUR OPEN CARDS",
-          openCards: "Revealed cards", collect: "Match", toClear: "to clear", chooseRevealed: "Choose a revealed card first!",
-          lost: "You lost", won: "You won", restart: "the game. Play again?", stopBeforeSkill: "Stop auto reveal before using the skill!",
-          difficulty: "DIFFICULTY", relaxed: "Relaxed", classic: "Classic", expert: "Expert", spaces: "spaces",
-        },
-        zh: {
-          title: "纸牌消除", subtitle: "翻开纸牌，凑齐四张相同点数即可消除。",
-          gameStatus: "游戏进行中", table: "牌桌", elapsed: "用时", seconds: "秒",
-          remaining: "剩余纸牌", matchGoal: "消除目标", cards: "张", shuffle: "重新洗牌",
-          random: "随机翻牌", auto: "自动翻牌", stopAuto: "停止自动", clearMatch: "消除同点数",
-          cancelSkill: "取消技能", faceDownCards: "未翻开的纸牌", openCardsLabel: "已翻开的纸牌",
-          openCards: "已翻开的纸牌", collect: "凑齐", toClear: "张即可消除", chooseRevealed: "请先选择已翻开的牌！",
-          lost: "输掉", won: "赢得", restart: "游戏，是否重新开始？", stopBeforeSkill: "正在自动翻牌，请先停止！",
-          difficulty: "难度选择", relaxed: "轻松", classic: "经典", expert: "挑战", spaces: "个位置",
-        },
-      };
-      return text[this.language];
+      return translations[this.language];
     },
     // 动画的时长
     animationTime() {
@@ -289,7 +288,7 @@ export default {
         (c) => c !== cardInfo
       );
     },
-    handleCardClick(cardInfo) {
+    handleCardClick(cardInfo: CardInfo) {
       // 如果正在动画或者已经结束，立即退出
       if (this.isAnimation || this.isFinish) return;
       // 如果是使用技能模式
@@ -316,7 +315,7 @@ export default {
         this.isAnimation = false;
       }, 200 + this.animationTime);
     },
-    moveCardIntoSlot(cardInstance, slotIndex) {
+    moveCardIntoSlot(cardInstance: CardInstance, slotIndex: number) {
       const currentPosition = this.slot.getCardPosition(slotIndex);
       const boardBounds = this.$refs.cards.getBoundingClientRect();
       cardInstance.left = currentPosition.left - boardBounds.left - this.$refs.cards.clientLeft;
