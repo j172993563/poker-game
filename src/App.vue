@@ -14,6 +14,12 @@
             <div class="stat"><span>{{ copy.matchGoal }}</span><strong>{{ rules.vanishCount }}<small> {{ copy.cards }}</small></strong></div>
           </div>
         </div>
+        <div class="level-select">
+          <span class="level-label">{{ copy.difficulty }}</span>
+          <button class="level-option" :class="{ active: selectedLevel === 'relaxed' }" @click="selectLevel('relaxed')"><span>{{ copy.relaxed }}</span><small>20 {{ copy.spaces }}</small></button>
+          <button class="level-option" :class="{ active: selectedLevel === 'classic' }" @click="selectLevel('classic')"><span>{{ copy.classic }}</span><small>14 {{ copy.spaces }}</small></button>
+          <button class="level-option" :class="{ active: selectedLevel === 'expert' }" @click="selectLevel('expert')"><span>{{ copy.expert }}</span><small>10 {{ copy.spaces }}</small></button>
+        </div>
         <div class="operator">
           <button class="button primary" @click="init"><span>⟳</span> {{ copy.shuffle }}</button>
           <button class="button" @click="handleRandomClick">{{ copy.random }}</button>
@@ -46,7 +52,7 @@
       </div>
       </section>
     </main>
-    <section class="slot-panel"><div class="slot-heading"><div><p class="eyebrow">{{ copy.openCardsLabel }}</p><h2>{{ copy.openCards }}</h2></div><span class="slot-hint">{{ copy.collect }} {{ rules.vanishCount }} {{ copy.toClear }}</span></div><div class="slot"><Slot ref="slot" /></div></section>
+    <section class="slot-panel"><div class="slot-heading"><div><p class="eyebrow">{{ copy.openCardsLabel }}</p><h2>{{ copy.openCards }}</h2></div><span class="slot-hint">{{ copy.spaces }}: {{ levelSlots }} · {{ copy.collect }} {{ rules.vanishCount }} {{ copy.toClear }}</span></div><div class="slot"><Slot ref="slot" :cardCount="levelSlots" /></div></section>
   </div>
 </template>
 
@@ -100,6 +106,7 @@ export default {
   data() {
     return {
       language: "en",
+      selectedLevel: "relaxed",
       cardDatas: {
         insertSlotList: [],
         leaveList: [],
@@ -115,10 +122,6 @@ export default {
       isAnimation: false,
       isRandom: false,
       isUsingSkill: false,
-      cardsBox: {
-        top: 0,
-        left: 0,
-      },
       system: {
         cardWidth: 0,
         cardHeight: 0,
@@ -137,6 +140,7 @@ export default {
           cancelSkill: "Cancel skill", faceDownCards: "Face-down cards", openCardsLabel: "YOUR OPEN CARDS",
           openCards: "Revealed cards", collect: "Match", toClear: "to clear", chooseRevealed: "Choose a revealed card first!",
           lost: "You lost", won: "You won", restart: "the game. Play again?", stopBeforeSkill: "Stop auto reveal before using the skill!",
+          difficulty: "DIFFICULTY", relaxed: "Relaxed", classic: "Classic", expert: "Expert", spaces: "spaces",
         },
         zh: {
           title: "纸牌消除", subtitle: "翻开纸牌，凑齐四张相同点数即可消除。",
@@ -146,6 +150,7 @@ export default {
           cancelSkill: "取消技能", faceDownCards: "未翻开的纸牌", openCardsLabel: "已翻开的纸牌",
           openCards: "已翻开的纸牌", collect: "凑齐", toClear: "张即可消除", chooseRevealed: "请先选择已翻开的牌！",
           lost: "输掉", won: "赢得", restart: "游戏，是否重新开始？", stopBeforeSkill: "正在自动翻牌，请先停止！",
+          difficulty: "难度选择", relaxed: "轻松", classic: "经典", expert: "挑战", spaces: "个位置",
         },
       };
       return text[this.language];
@@ -153,6 +158,9 @@ export default {
     // 动画的时长
     animationTime() {
       return this.isRandom ? 200 : 500;
+    },
+    levelSlots() {
+      return { relaxed: 20, classic: 14, expert: 10 }[this.selectedLevel];
     },
     slot() {
       return this.$refs.slot;
@@ -171,36 +179,44 @@ export default {
     },
   },
   mounted() {
-    this.setCardsBoxPosition();
     this.initSystemParams();
     this.setInstanceToCard();
     this.init();
   },
   methods: {
+    selectLevel(level) {
+      if (this.selectedLevel === level) return;
+      this.selectedLevel = level;
+      this.$nextTick(() => this.$nextTick(() => this.init()));
+    },
     initSystemParams() {
       const cardDom = this.$refs["card0"][0]["$el"];
       this.system.cardWidth = cardDom.clientWidth;
       this.system.cardHeight = cardDom.clientHeight;
       this.system.screenWidth = this.$refs.cards.clientWidth;
     },
-    setCardsBoxPosition() {
-      this.cardsBox.top = this.$refs.cards.offsetTop;
-      this.cardsBox.left = this.$refs.cards.offsetLeft;
-    },
     handleAllRandomClick() {
       this.isRandom = true;
       this.allRandom();
     },
-    allRandom() {
-      const leave = this.slot.cardCount - this.slot.currentIndex;
-      if (leave <= 1 || this.isFinish) return (this.isRandom = false);
-      this.handleRandomClick();
-      setTimeout(() => {
-        // 如果不是正在随机，则不再执行
-        if (this.isRandom) {
-          this.allRandom();
+    async allRandom() {
+      while (this.isRandom && !this.isFinish && this.slot.currentIndex < this.slot.cardCount) {
+        while (this.isAnimation && this.isRandom) {
+          await new Promise((resolve) => setTimeout(resolve, 50));
         }
-      }, 200 + this.animationTime);
+        if (!this.isRandom || this.isFinish || this.slot.currentIndex >= this.slot.cardCount) break;
+
+        const availableCards = this.cardDatas.leaveList.filter((card) => !card.inst.isClick);
+        if (availableCards.length === 0) break;
+        const index = Math.floor(Math.random() * availableCards.length);
+        this.handleCardClick(availableCards[index]);
+
+        while (this.isAnimation && this.isRandom) {
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+        if (this.isRandom) await new Promise((resolve) => setTimeout(resolve, 120));
+      }
+      this.isRandom = false;
     },
     handleRandomClick() {
       // 已经结束游戏就直接退出
@@ -272,9 +288,10 @@ export default {
       }, 200 + this.animationTime);
     },
     moveCardIntoSlot(cardInstance, slotIndex) {
-      const currentPosition = this.slot.cardPosition[slotIndex];
-      cardInstance.left = currentPosition.left - this.cardsBox.left;
-      cardInstance.top = currentPosition.top - this.cardsBox.top;
+      const currentPosition = this.slot.getCardPosition(slotIndex);
+      const boardBounds = this.$refs.cards.getBoundingClientRect();
+      cardInstance.left = currentPosition.left - boardBounds.left - this.$refs.cards.clientLeft;
+      cardInstance.top = currentPosition.top - boardBounds.top - this.$refs.cards.clientTop;
     },
     checkRet() {
       if (this.isFinish) {
@@ -440,6 +457,13 @@ export default {
 .stat span { display:block; color:#9eb4a6; font-size:11px; margin-bottom:3px; }
 .stat strong { color:#f4e6c3; font-size:17px; }
 .stat small { color:#afbea9; font-size:11px; font-weight:400; }
+.level-select { display:flex; align-items:center; gap:8px; padding:0 26px 15px; }
+.level-label { margin-right:5px; color:#9eb4a6; font-size:10px; font-weight:700; letter-spacing:.12em; }
+.level-option { display:flex; align-items:center; gap:8px; padding:7px 10px; border:1px solid rgba(230,221,196,.15); border-radius:9px; color:#dbe5db; background:#10372d; font:inherit; font-size:11px; cursor:pointer; transition:background .15s, border-color .15s; }
+.level-option small { color:#a5b5a4; font-size:10px; }
+.level-option:hover { border-color:#bba66f; }
+.level-option.active { border-color:#d9bd7e; color:#f3dfaa; background:#254b3b; box-shadow:inset 0 0 0 1px #d9bd7e40; }
+.level-option.active small { color:#d6c69b; }
 .operator { display:flex; flex-wrap:wrap; align-items:center; gap:9px; padding:0 26px 18px; }
 .button { display:inline-flex; align-items:center; gap:7px; border:1px solid rgba(230,221,196,.2); border-radius:10px; padding:10px 14px; color:#e9eee7; background:#214c3f; font-family:inherit; font-weight:600; font-size:12px; cursor:pointer; transition:transform .15s, background .15s, border-color .15s; }
 .button:hover:not(:disabled) { transform:translateY(-1px); background:#2b5b4c; border-color:#bba66f; }
@@ -449,11 +473,13 @@ export default {
 .button.stop { background:#633f37; }
 .skill-button { color:#eddaa8; }
 .skill-count { display:grid; place-items:center; min-width:20px; height:20px; border-radius:50%; background:#d7ba76; color:#19372c; font-size:11px; }
-.cards { position:relative; min-height:400px; margin:0 14px; border:1px solid rgba(230,219,182,.11); border-radius:15px; background:radial-gradient(ellipse at 50% 40%,#28624d 0%,#1b4c3d 58%,#153e33 100%); }
+.cards { position:relative; min-height:260px; margin:0 14px; border:1px solid rgba(230,219,182,.11); border-radius:15px; background:radial-gradient(ellipse at 50% 40%,#28624d 0%,#1b4c3d 58%,#153e33 100%); }
 .slot-panel { margin:0 clamp(16px, 4vw, 64px) 28px; }
 .slot-heading { display:flex; align-items:center; justify-content:space-between; padding:17px 24px 12px; }
 .slot-hint { color:#a7b8a7; font-size:12px; }
-.slot { padding:0 16px 16px; }
+.slot { padding:0 18px 18px; }
+.slot-panel { border-color:rgba(217,189,126,.38); }
+.slot-heading { min-height:67px; }
 .main > *:not(:last-child) { margin-bottom:20px; }
 .operator > button { margin:0; }
 @media (max-width:700px) {
@@ -464,11 +490,15 @@ export default {
   .panel-heading { align-items:flex-start; flex-direction:column; padding:18px 16px 13px; }
   .stats { width:100%; gap:6px; }
   .stat { min-width:0; flex:1; padding:8px; }
+  .level-select { flex-wrap:wrap; padding:0 16px 14px; }
+  .level-label { flex-basis:100%; }
+  .level-option { flex:1; justify-content:center; flex-direction:column; gap:3px; padding:8px 5px; }
   .operator { padding:0 16px 14px; gap:7px; }
   .button { padding:9px 10px; }
-  .cards { min-height:380px; margin:0 8px; }
+  .cards { min-height:280px; margin:0 8px; }
   .slot-panel { margin:0 12px 18px; }
-  .slot-heading { padding:15px 16px 10px; }
+  .slot-heading { min-height:62px; padding:15px 16px 10px; }
+  .slot { padding:0 12px 12px; }
   .slot-hint { max-width:120px; text-align:right; }
 }
 </style>
