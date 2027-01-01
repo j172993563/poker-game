@@ -43,30 +43,36 @@ export default {
 </script>
 <style scoped>
 .card-box {
-  width: 50px;
-  height: 60px;
-  background-color: white;
-  border-radius: 5px;
-  border: 1px solid #333;
+  width: 54px;
+  height: 72px;
+  background: linear-gradient(145deg, #fffdf7, #eee8d8);
+  border-radius: 8px;
+  border: 1px solid #d5cdbb;
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  font-weight: 600;
-  font-size: 20px;
+  font-weight: 700;
+  font-size: 19px;
   margin: 1px;
   position: absolute;
   user-select: none;
+  box-shadow: 0 4px 10px #071d1866, inset 0 1px #fff;
+  transition: box-shadow .15s, background .15s;
 }
 
 .not-click {
-  background: lightblue;
+  color: transparent !important;
+  background: repeating-linear-gradient(135deg, #d9bd7c 0 5px, #c9a963 5px 10px);
+  border: 2px solid #f0dfa9;
+  box-shadow: 0 5px 12px #061a1580, inset 0 0 0 3px #b0904d;
 }
 .not-click > span {
   display: none;
 }
 .not-click:hover {
-  background-color: #eee;
+  background: repeating-linear-gradient(135deg, #e5cc8e 0 5px, #d5b976 5px 10px);
   cursor: pointer;
+  box-shadow: 0 7px 15px #061a15a0, inset 0 0 0 3px #b0904d;
 }
 
 .finish {
@@ -74,7 +80,8 @@ export default {
 }
 
 .skill:hover {
-  background-color: yellow !important;
+  background: #f4e5b9 !important;
+  outline: 3px solid #dfc47c;
   cursor: pointer !important;
 }
 </style>

@@ -25,41 +25,39 @@ export default {
   },
   methods: {
     setCardPosition() {
-      // 以防未渲染，延迟一秒再计算
-      setTimeout(() => {
-        for (let i = 0; i < this.cardCount; i++) {
-          const dom = this.$refs["shadow" + (i + 1)][0];
-          const top = dom.offsetTop - 1;
-          const left = dom.offsetLeft - 1;
-          this.cardPosition.push({ top, left });
-        }
-      }, 1000);
+      for (let i = 0; i < this.cardCount; i++) {
+        const dom = this.$refs["shadow" + (i + 1)][0];
+        const top = dom.offsetTop - 1;
+        const left = dom.offsetLeft - 1;
+        this.cardPosition.push({ top, left });
+      }
     },
   },
 };
 </script>
 <style>
 .slot-box-outer {
-  padding: 5px;
-  box-sizing: border-box;
-  background-color: brown;
+  padding: 0;
+  background: transparent;
 }
 .slot-box-outer,
 .slot-box-inner {
-  border: 1px solid #333;
+  border: 0;
 }
 .slot-box-inner {
-  padding: 2px;
-  width: 100vw;
+  padding: 0;
+  width: 100%;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
+  gap: 8px;
 }
 .shadow-card {
-  width: 50px;
-  height: 60px;
-  border-radius: 5px;
-  border: 1px dotted #fff;
-  margin: 5px;
+  width: 54px;
+  height: 72px;
+  flex: 0 0 54px;
+  border-radius: 8px;
+  border: 1px dashed rgba(240,226,188,.35);
+  background: rgba(8,35,28,.18);
 }
 </style>
