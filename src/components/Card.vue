@@ -44,7 +44,7 @@ export default {
 <style scoped>
 .card-box {
   width: 54px;
-  height: 72px;
+  height: 64px;
   background: linear-gradient(145deg, #fffdf7, #eee8d8);
   border-radius: 8px;
   border: 1px solid #d5cdbb;
@@ -53,6 +53,7 @@ export default {
   align-items: center;
   font-weight: 700;
   font-size: 19px;
+  padding-top: 8px;
   margin: 1px;
   position: absolute;
   user-select: none;

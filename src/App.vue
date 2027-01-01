@@ -16,9 +16,9 @@
         </div>
         <div class="level-select">
           <span class="level-label">{{ copy.difficulty }}</span>
-          <button class="level-option" :class="{ active: selectedLevel === 'relaxed' }" @click="selectLevel('relaxed')"><span>{{ copy.relaxed }}</span><small>20 {{ copy.spaces }}</small></button>
-          <button class="level-option" :class="{ active: selectedLevel === 'classic' }" @click="selectLevel('classic')"><span>{{ copy.classic }}</span><small>14 {{ copy.spaces }}</small></button>
-          <button class="level-option" :class="{ active: selectedLevel === 'expert' }" @click="selectLevel('expert')"><span>{{ copy.expert }}</span><small>10 {{ copy.spaces }}</small></button>
+          <button class="level-option" :class="{ active: selectedLevel === 'relaxed' }" @click="selectLevel('relaxed')"><span>{{ copy.relaxed }}</span><small>25 {{ copy.spaces }}</small></button>
+          <button class="level-option" :class="{ active: selectedLevel === 'classic' }" @click="selectLevel('classic')"><span>{{ copy.classic }}</span><small>23 {{ copy.spaces }}</small></button>
+          <button class="level-option" :class="{ active: selectedLevel === 'expert' }" @click="selectLevel('expert')"><span>{{ copy.expert }}</span><small>20 {{ copy.spaces }}</small></button>
         </div>
         <div class="operator">
           <button class="button primary" @click="init"><span>⟳</span> {{ copy.shuffle }}</button>
@@ -122,6 +122,7 @@ export default {
       isAnimation: false,
       isRandom: false,
       isUsingSkill: false,
+      resizeFrame: null,
       system: {
         cardWidth: 0,
         cardHeight: 0,
@@ -160,7 +161,7 @@ export default {
       return this.isRandom ? 200 : 500;
     },
     levelSlots() {
-      return { relaxed: 20, classic: 14, expert: 10 }[this.selectedLevel];
+      return { relaxed: 25, classic: 23, expert: 20 }[this.selectedLevel];
     },
     slot() {
       return this.$refs.slot;
@@ -182,6 +183,11 @@ export default {
     this.initSystemParams();
     this.setInstanceToCard();
     this.init();
+    window.addEventListener("resize", this.handleResize);
+  },
+  beforeUnmount() {
+    window.removeEventListener("resize", this.handleResize);
+    if (this.resizeFrame !== null) cancelAnimationFrame(this.resizeFrame);
   },
   methods: {
     selectLevel(level) {
@@ -194,6 +200,29 @@ export default {
       this.system.cardWidth = cardDom.clientWidth;
       this.system.cardHeight = cardDom.clientHeight;
       this.system.screenWidth = this.$refs.cards.clientWidth;
+    },
+    handleResize() {
+      if (this.resizeFrame !== null) cancelAnimationFrame(this.resizeFrame);
+      this.resizeFrame = requestAnimationFrame(() => {
+        this.resizeFrame = null;
+        this.initSystemParams();
+        this.positionRemainingCards();
+        this.reSort();
+      });
+    },
+    positionRemainingCards() {
+      let rowStart = 0;
+      let rowIndex = 0;
+      this.cardDatas.leaveList.forEach((cardInfo, index) => {
+        let left = (index - rowStart) * 25 + 10;
+        if (left + this.system.cardWidth > this.system.screenWidth - 10) {
+          rowStart = index;
+          rowIndex++;
+          left = 10;
+        }
+        cardInfo.inst.left = left;
+        cardInfo.inst.top = 16 + (this.system.cardHeight / 2) * rowIndex;
+      });
     },
     handleAllRandomClick() {
       this.isRandom = true;
@@ -408,7 +437,7 @@ export default {
           calcLeft = 10;
         }
         card.left = calcLeft;
-        card.top = (this.system.cardHeight / 2) * rowIndex;
+        card.top = 16 + (this.system.cardHeight / 2) * rowIndex;
         this.cardDatas.leaveList.push(cardInfo);
       }
     },
@@ -473,7 +502,7 @@ export default {
 .button.stop { background:#633f37; }
 .skill-button { color:#eddaa8; }
 .skill-count { display:grid; place-items:center; min-width:20px; height:20px; border-radius:50%; background:#d7ba76; color:#19372c; font-size:11px; }
-.cards { position:relative; min-height:260px; margin:0 14px; border:1px solid rgba(230,219,182,.11); border-radius:15px; background:radial-gradient(ellipse at 50% 40%,#28624d 0%,#1b4c3d 58%,#153e33 100%); }
+.cards { position:relative; min-height:180px; margin:0 18px 18px; padding-top:16px; border:1px solid rgba(230,219,182,.11); border-radius:15px; background:radial-gradient(ellipse at 50% 40%,#28624d 0%,#1b4c3d 58%,#153e33 100%); }
 .slot-panel { margin:0 clamp(16px, 4vw, 64px) 28px; }
 .slot-heading { display:flex; align-items:center; justify-content:space-between; padding:17px 24px 12px; }
 .slot-hint { color:#a7b8a7; font-size:12px; }
@@ -495,7 +524,7 @@ export default {
   .level-option { flex:1; justify-content:center; flex-direction:column; gap:3px; padding:8px 5px; }
   .operator { padding:0 16px 14px; gap:7px; }
   .button { padding:9px 10px; }
-  .cards { min-height:280px; margin:0 8px; }
+  .cards { min-height:240px; margin:0 10px 12px; padding-top:16px; }
   .slot-panel { margin:0 12px 18px; }
   .slot-heading { min-height:62px; padding:15px 16px 10px; }
   .slot { padding:0 12px 12px; }

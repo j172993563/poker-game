@@ -71,7 +71,7 @@ export default {
 }
 .shadow-card {
   width: 54px;
-  height: 72px;
+  height: 64px;
   flex: 0 0 54px;
   border-radius: 8px;
   border: 1px solid rgba(232,211,158,.72);
