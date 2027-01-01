@@ -229,11 +229,11 @@ export default {
       this.allRandom();
     },
     async allRandom() {
-      while (this.isRandom && !this.isFinish && this.slot.currentIndex < this.slot.cardCount) {
+      while (this.isRandom && !this.isFinish && this.slot.currentIndex < this.slot.cardCount - 1) {
         while (this.isAnimation && this.isRandom) {
           await new Promise((resolve) => setTimeout(resolve, 50));
         }
-        if (!this.isRandom || this.isFinish || this.slot.currentIndex >= this.slot.cardCount) break;
+        if (!this.isRandom || this.isFinish || this.slot.currentIndex >= this.slot.cardCount - 1) break;
 
         const availableCards = this.cardDatas.leaveList.filter((card) => !card.inst.isClick);
         if (availableCards.length === 0) break;
